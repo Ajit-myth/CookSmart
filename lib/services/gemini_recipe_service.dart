@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../data/seed_recipes.dart';
 import '../models/recipe.dart';
 
 class GeminiRecipeException implements Exception {
@@ -31,6 +32,7 @@ class GeminiRecipeService {
   Future<Recipe> generateRecipe({
     required List<String> ingredients,
     required CookTimePreference timePreference,
+    List<String> masalas = kDefaultIndianMasalas,
   }) async {
     if (_apiKey.trim().isEmpty) {
       throw const GeminiRecipeException(
@@ -54,19 +56,24 @@ class GeminiRecipeService {
       CookTimePreference.any => 'any reasonable home-cooking duration',
     };
 
+    final masalaList = masalas.isNotEmpty
+        ? masalas.join(', ')
+        : kDefaultIndianMasalas.join(', ');
+
     final prompt = '''
-You are a creative chef for the mobile app CookSmart.
-Create ONE unique, delicious, restaurant-quality home recipe using these ingredients: ${ingredients.join(', ')}.
-You may include basic pantry essentials (salt, black pepper, water, cooking oil) if needed, and keep total cooking time $timeConstraint.
-Make the recipe distinct and appetizing.
+You are an expert Indian home-cooking chef for the mobile app CookSmart.
+By default, ALWAYS create ONE authentic, delicious, restaurant-quality Indian recipe (such as a sabzi, curry, masala, dal, tawa fry, pulao, biryani, bharta, or paratha dish) using these main ingredients: ${ingredients.join(', ')}.
+Assume the user's Indian kitchen masala dabba is available by default with these masalas: $masalaList, plus everyday Indian kitchen basics (salt, cooking oil or ghee, water).
+Select the masalas from their masala dabba that best complement the dish, use authentic Indian techniques (like tadka/tempering or bhuna), and keep total cooking time $timeConstraint.
+Make the recipe unique, practical, and appetizing.
 
 Return strict JSON matching the schema with:
-- "title": full enticing recipe name (e.g. "Charred Garlic Basil Chicken Skillet")
+- "title": full enticing Indian recipe name (e.g. "Dhaba-Style Kadhai Paneer Masala")
 - "shortTitle": concise 3-4 word card title
-- "cookTime": concise duration string (e.g. "22 min")
-- "servings": concise servings string (e.g. "2 Servings")
-- "calories": realistic per-serving estimate (e.g. "480 kcal")
-- "ingredients": array of 5 to 9 strings, EACH including exact quantity and preparation (e.g. "2 chicken breasts, thinly sliced")
+- "cookTime": concise duration string (e.g. "25 min")
+- "servings": concise servings string (e.g. "3 Servings")
+- "calories": realistic per-serving estimate (e.g. "420 kcal")
+- "ingredients": array of 6 to 10 strings, EACH including exact quantity and preparation (including the masalas used, e.g. "1/2 tsp Haldi (Turmeric Powder)")
 - "steps": array of 4 to 6 objects, each with "title" (3-5 words) and "body" (clear 1-2 sentence cooking instruction)
 ''';
 
@@ -202,15 +209,15 @@ Return strict JSON matching the schema with:
         id: 'gemini-${DateTime.now().millisecondsSinceEpoch}',
         title: title,
         shortTitle: shortTitle.isNotEmpty ? shortTitle : title,
-        badge: 'Gemini AI • ${ingredients.length} Ingredients',
-        categoryChip: 'AI Crafted',
+        badge: 'Gemini AI • Indian Kitchen',
+        categoryChip: 'Indian',
         imageAsset: _selectImageAsset(title, ingredients),
         cookTime: cookTime,
         servings: servings,
         calories: calories,
         rating: '4.9',
-        homeCategories: const ['All', 'Quick Meals'],
-        savedTags: const ['All Saved', 'Quick', 'AI Crafted'],
+        homeCategories: const ['All', 'Indian', 'Quick Meals'],
+        savedTags: const ['All Saved', 'Indian', 'Quick', 'AI Crafted'],
         ingredients: rawIngredients,
         steps: rawSteps,
       );
@@ -234,36 +241,38 @@ Return strict JSON matching the schema with:
   }
 
   String _selectImageAsset(String title, List<String> ingredients) {
-    final combined = '${title.toLowerCase()} ${ingredients.join(' ').toLowerCase()}';
-    if (combined.contains('ramen') ||
-        combined.contains('noodle') ||
-        combined.contains('soup') ||
-        combined.contains('broth')) {
+    final combined =
+        '${title.toLowerCase()} ${ingredients.join(' ').toLowerCase()}';
+    if (combined.contains('biryani') ||
+        combined.contains('pulao') ||
+        combined.contains('rice') ||
+        combined.contains('tehri')) {
+      return 'assets/images/chicken_dum_biryani.jpg';
+    }
+    if (combined.contains('dal') ||
+        combined.contains('lentil') ||
+        combined.contains('tadka') ||
+        combined.contains('sambar') ||
+        combined.contains('khichdi') ||
+        combined.contains('chana') ||
+        combined.contains('rajma')) {
+      return 'assets/images/garlic_dal_tadka.jpg';
+    }
+    if (combined.contains('ramen') || combined.contains('noodle')) {
       return 'assets/images/ramen_hero.jpg';
     }
     if (combined.contains('pasta') ||
         combined.contains('spaghetti') ||
         combined.contains('penne') ||
-        combined.contains('rigatoni') ||
-        combined.contains('parmesan') ||
-        combined.contains('gnocchi')) {
+        combined.contains('parmesan')) {
       return 'assets/images/tuscan_pasta.jpg';
     }
     if (combined.contains('salmon') ||
         combined.contains('fish') ||
         combined.contains('shrimp') ||
-        combined.contains('seafood') ||
-        combined.contains('tuna')) {
+        combined.contains('prawn')) {
       return 'assets/images/honey_soy_salmon.jpg';
     }
-    if (combined.contains('bowl') ||
-        combined.contains('rice') ||
-        combined.contains('avocado') ||
-        combined.contains('quinoa') ||
-        combined.contains('burrito') ||
-        combined.contains('taco')) {
-      return 'assets/images/chipotle_chicken_bowl.jpg';
-    }
-    return 'assets/images/skillet_chicken_hero.jpg';
+    return 'assets/images/paneer_butter_masala.jpg';
   }
 }

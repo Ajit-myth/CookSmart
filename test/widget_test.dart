@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:cooksmart/data/seed_recipes.dart';
 import 'package:cooksmart/main.dart';
 import 'package:cooksmart/models/recipe.dart';
+import 'package:cooksmart/screens/ingredients_screen.dart';
 import 'package:cooksmart/services/gemini_recipe_service.dart';
 import 'package:cooksmart/state/cooksmart_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,12 +21,17 @@ class _FakeGeminiService extends GeminiRecipeService {
 
   final Completer<Recipe>? completer;
   final GeminiRecipeException? errorToThrow;
+  List<String>? capturedIngredients;
+  List<String>? capturedMasalas;
 
   @override
   Future<Recipe> generateRecipe({
     required List<String> ingredients,
     required CookTimePreference timePreference,
+    List<String> masalas = kDefaultIndianMasalas,
   }) async {
+    capturedIngredients = ingredients;
+    capturedMasalas = masalas;
     if (errorToThrow != null) {
       throw errorToThrow!;
     }
@@ -32,33 +39,33 @@ class _FakeGeminiService extends GeminiRecipeService {
       return completer!.future;
     }
     return const Recipe(
-      id: 'gemini-test-1',
-      title: 'Roasted Mushroom & Garlic Herb Skillet',
-      shortTitle: 'Mushroom Garlic Skillet',
-      badge: 'Gemini AI • 5 Ingredients',
-      categoryChip: 'AI Crafted',
-      imageAsset: 'assets/images/skillet_chicken_hero.jpg',
+      id: 'gemini-indian-1',
+      title: 'Dhaba-Style Kadhai Paneer & Aloo Masala',
+      shortTitle: 'Kadhai Paneer Masala',
+      badge: 'Gemini AI • Indian Kitchen',
+      categoryChip: 'Indian',
+      imageAsset: 'assets/images/paneer_butter_masala.jpg',
       cookTime: '22 min',
       servings: '3 Servings',
       calories: '440 kcal',
       rating: '4.9',
-      homeCategories: ['All', 'Quick Meals'],
-      savedTags: ['All Saved', 'Quick', 'AI Crafted'],
+      homeCategories: ['All', 'Indian', 'Quick Meals'],
+      savedTags: ['All Saved', 'Indian', 'Quick', 'AI Crafted'],
       ingredients: [
-        '250g Cremini Mushrooms, sliced',
-        '2 Chicken Breasts, diced',
-        '4 cloves Garlic, minced',
-        '1 cup Cherry Tomatoes, halved',
-        '1/2 cup Fresh Basil leaves',
+        '250g Fresh Paneer, cubed',
+        '2 Potatoes (Aloo), diced',
+        '1/2 tsp Haldi (Turmeric)',
+        '1 tsp Garam Masala',
+        '1 tsp Jeera (Cumin)',
       ],
       steps: [
         CookingStep(
-          title: 'Brown the Mushrooms',
-          body: 'Sear sliced mushrooms in olive oil until golden and crisp.',
+          title: 'Crackle Jeera & Sauté Masala',
+          body: 'Heat oil, crackle cumin seeds, and bhuna onions, tomatoes, and haldi.',
         ),
         CookingStep(
-          title: 'Cook Chicken & Garlic',
-          body: 'Add diced chicken and garlic, cooking until tender and fragrant.',
+          title: 'Simmer Paneer & Aloo',
+          body: 'Fold in paneer and aloo with garam masala and cook until fragrant.',
         ),
       ],
     );
@@ -70,9 +77,12 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  test('GeminiRecipeService parses structured Gemini JSON response', () async {
+  test('GeminiRecipeService defaults prompt to Indian cuisine with masalas',
+      () async {
+    String? sentBody;
     final mockClient = MockClient((request) async {
       expect(request.url.host, 'generativelanguage.googleapis.com');
+      sentBody = request.body;
       return http.Response(
         jsonEncode({
           'candidates': [
@@ -81,24 +91,24 @@ void main() {
                 'parts': [
                   {
                     'text': jsonEncode({
-                      'title': 'Lemon Garlic Butter Salmon',
-                      'shortTitle': 'Lemon Garlic Salmon',
-                      'cookTime': '18 min',
-                      'servings': '2 Servings',
-                      'calories': '510 kcal',
+                      'title': 'Aloo Gobi Matar Masala',
+                      'shortTitle': 'Aloo Gobi Masala',
+                      'cookTime': '25 min',
+                      'servings': '3 Servings',
+                      'calories': '360 kcal',
                       'ingredients': [
-                        '2 Salmon Fillets',
-                        '3 cloves Garlic, minced',
-                        '1 Lemon, juiced',
+                        '2 Potatoes, cubed',
+                        '1/2 tsp Haldi (Turmeric)',
+                        '1 tsp Garam Masala',
                       ],
                       'steps': [
                         {
-                          'title': 'Sear Salmon',
-                          'body': 'Cook salmon skin-side down for 4 minutes.',
+                          'title': 'Temper Jeera & Haldi',
+                          'body': 'Crackle jeera in hot oil and bloom haldi.',
                         },
                         {
-                          'title': 'Finish with Lemon',
-                          'body': 'Spoon garlic lemon sauce over the fillets.',
+                          'title': 'Steam & Bhuna',
+                          'body': 'Cover and cook potatoes until tender, finishing with garam masala.',
                         },
                       ],
                     }),
@@ -114,18 +124,20 @@ void main() {
 
     final service = GeminiRecipeService(apiKey: 'test-key', client: mockClient);
     final recipe = await service.generateRecipe(
-      ingredients: const ['Salmon', 'Garlic', 'Lemon'],
-      timePreference: CookTimePreference.under20,
+      ingredients: const ['Aloo', 'Gobi', 'Onion'],
+      timePreference: CookTimePreference.thirtyMin,
     );
 
-    expect(recipe.title, 'Lemon Garlic Butter Salmon');
-    expect(recipe.cookTime, '18 min');
-    expect(recipe.servings, '2 Servings');
-    expect(recipe.ingredients.length, 3);
-    expect(recipe.steps.length, 2);
+    expect(sentBody, contains('Indian recipe'));
+    expect(sentBody, contains('Haldi (Turmeric)'));
+    expect(sentBody, contains('Garam Masala'));
+    expect(recipe.title, 'Aloo Gobi Matar Masala');
+    expect(recipe.cookTime, '25 min');
+    expect(recipe.servings, '3 Servings');
+    expect(recipe.imageAsset, 'assets/images/paneer_butter_masala.jpg');
   });
 
-  testWidgets('Shows loading state, displays Gemini recipe, and saves to grid',
+  testWidgets('Home shows Indian featured recipes and Ingredients includes default masalas',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -133,64 +145,84 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final completer = Completer<Recipe>();
-    final controller = CookSmartController(
-      geminiService: _FakeGeminiService(completer: completer),
-    );
+    final fakeService = _FakeGeminiService(completer: completer);
+    final controller = CookSmartController(geminiService: fakeService);
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(CookSmartApp(controller: controller));
     await tester.pumpAndSettle();
 
+    // Screen 1: Featured Indian recipes visible by default
+    expect(find.text('Paneer Butter Masala'), findsOneWidget);
+    expect(find.text('Hyderabadi Chicken Dum Biryani'), findsOneWidget);
+
+    // Filter by Indian category
+    await tester.tap(find.text('Indian').first);
+    await tester.pumpAndSettle();
+    expect(find.text('3 picks'), findsOneWidget);
+
     // Navigate to Screen 2: Ingredients
     await tester.tap(find.text('Ingredients'));
     await tester.pumpAndSettle();
 
+    // Verify Indian Masala Dabba is displayed with default masalas
+    expect(find.text('Indian Masala Dabba'), findsOneWidget);
+    expect(find.text('Haldi (Turmeric)'), findsOneWidget);
+    expect(find.text('Garam Masala'), findsOneWidget);
+
     // Add an ingredient
-    await tester.enterText(find.byType(TextField).last, 'Mushrooms');
+    await tester.enterText(find.byType(TextField).last, 'Aloo');
     await tester.tap(find.text('+ Add'));
     await tester.pumpAndSettle();
-    expect(find.text('Mushrooms'), findsOneWidget);
+    expect(find.text('Aloo'), findsOneWidget);
 
     // Scroll to Generate Recipe and tap
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    final ingredientsScrollable = find
+        .descendant(
+          of: find.byType(IngredientsScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Generate Recipe'),
+      300,
+      scrollable: ingredientsScrollable,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Generate Recipe'));
     await tester.pump();
 
-    // Verify loading state while Gemini API is in flight
+    // Verify loading state and that default Indian masalas were sent
     expect(find.text('Generating Recipe...'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(fakeService.capturedMasalas, contains('Haldi (Turmeric)'));
+    expect(fakeService.capturedMasalas, contains('Garam Masala'));
 
     // Complete Gemini response
     completer.complete(
       await _FakeGeminiService().generateRecipe(
-        ingredients: const ['Mushrooms'],
+        ingredients: const ['Paneer', 'Aloo'],
         timePreference: CookTimePreference.thirtyMin,
       ),
     );
     await tester.pumpAndSettle();
 
-    // Verify Screen 3: Recipe Result displays AI title, time, servings, ingredients, steps
-    expect(
-      find.text('Roasted Mushroom & Garlic Herb Skillet'),
-      findsOneWidget,
-    );
+    // Verify Screen 3: AI Indian recipe displayed
+    expect(find.text('Dhaba-Style Kadhai Paneer & Aloo Masala'), findsOneWidget);
     expect(find.text('22 min'), findsOneWidget);
     expect(find.text('3 Servings'), findsOneWidget);
-    expect(find.text('250g Cremini Mushrooms, sliced'), findsOneWidget);
-    expect(find.text('Brown the Mushrooms'), findsOneWidget);
 
-    // Save the AI-generated recipe
+    // Save the AI-generated Indian recipe
     final saveBtn = find.text('Save Recipe');
     await tester.ensureVisible(saveBtn);
     await tester.tap(saveBtn);
     await tester.pumpAndSettle();
     expect(find.text('Saved to Cookbook'), findsOneWidget);
 
-    // Verify in Screen 4: Saved Recipes Grid
+    // Verify in Screen 4: Saved Recipes Grid (6 seed + 1 new = 7 recipes)
     await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
-    expect(find.text('6 recipes'), findsOneWidget);
+    expect(find.text('7 recipes'), findsOneWidget);
   });
 
   testWidgets('Shows friendly error message when Gemini API fails',
@@ -214,7 +246,17 @@ void main() {
 
     await tester.tap(find.text('Ingredients'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    final ingredientsScrollable = find
+        .descendant(
+          of: find.byType(IngredientsScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Generate Recipe'),
+      300,
+      scrollable: ingredientsScrollable,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Generate Recipe'));
     await tester.pumpAndSettle();

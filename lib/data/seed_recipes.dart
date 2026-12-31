@@ -2,6 +2,7 @@ import '../models/recipe.dart';
 
 const List<String> kHomeCategories = [
   'All',
+  'Indian',
   'Quick Meals',
   'Italian',
   'Asian',
@@ -12,6 +13,7 @@ const List<String> kHomeCategories = [
 
 const List<String> kSavedFilters = [
   'All Saved',
+  'Indian',
   'Quick',
   'AI Crafted',
   'High Protein',
@@ -19,24 +21,192 @@ const List<String> kSavedFilters = [
 ];
 
 const List<String> kStarterIngredients = [
-  'Chicken Breast',
-  'Garlic',
-  'Cherry Tomatoes',
-  'Fresh Basil',
+  'Paneer',
+  'Onion',
+  'Tomato',
+  'Ginger-Garlic Paste',
+];
+
+const List<String> kDefaultIndianMasalas = [
+  'Haldi (Turmeric)',
+  'Red Chilli Powder',
+  'Dhania Powder',
+  'Jeera (Cumin)',
+  'Garam Masala',
+  'Mustard Seeds',
+  'Hing (Asafoetida)',
 ];
 
 const List<String> kPantryStaples = [
-  'Olive Oil',
-  'Eggs',
-  'Pasta',
-  'Rice',
-  'Onion',
+  'Ghee',
+  'Curry Leaves',
+  'Green Chilli',
+  'Coriander Leaves',
+  'Kasuri Methi',
+  'Basmati Rice',
+  'Curd (Yogurt)',
   'Lemon',
-  'Parmesan',
-  'Chili Flakes',
+  'Garlic',
+  'Spinach (Palak)',
 ];
 
 const List<Recipe> kSeedRecipes = [
+  Recipe(
+    id: 'paneer-butter-masala',
+    title: 'Paneer Butter Masala',
+    shortTitle: 'Paneer Butter Masala',
+    badge: "Chef's Pick • Indian",
+    categoryChip: 'Indian',
+    imageAsset: 'assets/images/paneer_butter_masala.jpg',
+    cookTime: '25 min',
+    servings: '3 Servings',
+    calories: '480 kcal',
+    rating: '4.9',
+    homeCategories: ['All', 'Indian', 'Quick Meals'],
+    savedTags: ['All Saved', 'Indian', 'Quick', 'Comfort'],
+    isHeroFeatured: true,
+    ingredients: [
+      '250g Fresh Paneer, cubed',
+      '4 ripe Tomatoes, roughly chopped',
+      '2 medium Onions, sliced',
+      '12 Cashews, soaked in warm water',
+      '1 tbsp Ginger-Garlic Paste',
+      '2 tbsp Butter & 1 tbsp Oil',
+      '1 tsp Kashmiri Red Chilli Powder & 1/2 tsp Haldi',
+      '1 tsp Dhania Powder & 1/2 tsp Garam Masala',
+      '1 tsp Kasuri Methi, crushed & Salt to taste',
+    ],
+    steps: [
+      CookingStep(
+        title: 'Sauté the Makhani Base',
+        body:
+            'Heat 1 tbsp butter in a kadhai, sauté onions, ginger-garlic paste, chopped tomatoes, and soaked cashews with a pinch of salt for 8 minutes until soft.',
+      ),
+      CookingStep(
+        title: 'Blend Silky Smooth',
+        body:
+            'Cool the cooked tomato-onion-cashew mixture slightly and blend into a velvety smooth puree, adding a splash of water if needed.',
+      ),
+      CookingStep(
+        title: 'Bhuna the Indian Masalas',
+        body:
+            'Melt remaining butter in the same kadhai on low heat. Bloom Kashmiri red chilli powder, haldi, and dhania powder for 20 seconds so the color turns rich red.',
+      ),
+      CookingStep(
+        title: 'Simmer the Gravy',
+        body:
+            'Pour in the blended puree and simmer for 6 minutes until glossy and fragrant. Adjust consistency with 1/2 cup warm water.',
+      ),
+      CookingStep(
+        title: 'Fold Paneer & Kasuri Methi',
+        body:
+            'Gently fold in paneer cubes, garam masala, and crushed kasuri methi. Simmer 3 minutes, finish with fresh coriander, and serve hot with naan or jeera rice.',
+      ),
+    ],
+  ),
+  Recipe(
+    id: 'chicken-dum-biryani',
+    title: 'Hyderabadi Chicken Dum Biryani',
+    shortTitle: 'Chicken Dum Biryani',
+    badge: 'Indian Classic • Dum Style',
+    categoryChip: 'Indian',
+    imageAsset: 'assets/images/chicken_dum_biryani.jpg',
+    cookTime: '40 min',
+    servings: '4 Servings',
+    calories: '590 kcal',
+    rating: '4.9',
+    homeCategories: ['All', 'Indian'],
+    savedTags: ['All Saved', 'Indian', 'High Protein', 'Comfort'],
+    ingredients: [
+      '500g Bone-in Chicken, medium pieces',
+      '2 cups Aged Basmati Rice, soaked 30 min',
+      '3/4 cup Thick Curd (Yogurt)',
+      '2 large Onions, thinly sliced & fried golden (Birista)',
+      '1.5 tbsp Ginger-Garlic Paste & 2 Green Chillies',
+      '1 tsp Red Chilli Powder, 1/2 tsp Haldi & 1.5 tsp Biryani/Garam Masala',
+      'Whole spices: Bay leaf, 4 Cloves, 3 Green Cardamom, 1 Cinnamon stick',
+      'Pinch of Saffron soaked in 3 tbsp warm milk',
+      'Handful of Fresh Mint & Coriander Leaves, 2 tbsp Ghee',
+    ],
+    steps: [
+      CookingStep(
+        title: 'Marinate the Spiced Chicken',
+        body:
+            'Coat chicken with curd, ginger-garlic paste, haldi, red chilli powder, garam masala, half the fried onions, mint, coriander, and salt. Rest 20 minutes.',
+      ),
+      CookingStep(
+        title: 'Parboil Fragrant Basmati Rice',
+        body:
+            'Boil soaked basmati rice with salted water, bay leaf, cardamom, cloves, and cinnamon until 70% cooked (grains firm in the center), then drain.',
+      ),
+      CookingStep(
+        title: 'Sear the Chicken Layer',
+        body:
+            'Heat ghee in a heavy handi and cook the marinated chicken over medium-high heat for 8 minutes until aromatic and half-cooked.',
+      ),
+      CookingStep(
+        title: 'Layer Rice, Birista & Saffron',
+        body:
+            'Spread parboiled rice evenly over the chicken. Top with remaining crispy birista, fresh mint, saffron milk, and a drizzle of melted ghee.',
+      ),
+      CookingStep(
+        title: 'Seal & Dum Cook',
+        body:
+            'Cover tightly with a lid and cook on lowest flame for 18 minutes. Rest 5 minutes, fluff gently from the side, and serve with cool raita.',
+      ),
+    ],
+  ),
+  Recipe(
+    id: 'garlic-dal-tadka',
+    title: 'Smoky Garlic Dal Tadka',
+    shortTitle: 'Smoky Garlic Dal Tadka',
+    badge: 'Indian Comfort • 20 min',
+    categoryChip: 'Indian',
+    imageAsset: 'assets/images/garlic_dal_tadka.jpg',
+    cookTime: '20 min',
+    servings: '3 Servings',
+    calories: '340 kcal',
+    rating: '4.8',
+    homeCategories: ['All', 'Indian', 'Quick Meals', 'Healthy'],
+    savedTags: ['All Saved', 'Indian', 'Quick', 'Comfort'],
+    ingredients: [
+      '1 cup Toor Dal (Yellow Pigeon Peas), rinsed',
+      '1 medium Onion & 1 ripe Tomato, finely chopped',
+      '6 cloves Garlic, thinly sliced & 1 Green Chilli, slit',
+      '2 tbsp Desi Ghee',
+      '1 tsp Jeera (Cumin Seeds) & 1/4 tsp Hing (Asafoetida)',
+      '1/2 tsp Haldi & 1 tsp Kashmiri Red Chilli Powder',
+      '2 Whole Dried Red Chillies & 1/2 tsp Garam Masala',
+      'Fresh Coriander Leaves & Salt to taste',
+    ],
+    steps: [
+      CookingStep(
+        title: 'Pressure Cook the Dal',
+        body:
+            'Combine rinsed toor dal, 3 cups water, haldi, and salt in a pressure cooker. Cook for 3 whistles until soft, then whisk lightly until creamy.',
+      ),
+      CookingStep(
+        title: 'Build the Onion-Tomato Masala',
+        body:
+            'Heat 1 tbsp ghee in a pan, crackle half the jeera, and sauté chopped onions until golden. Stir in tomatoes and cook until soft and jammy.',
+      ),
+      CookingStep(
+        title: 'Simmer Dal Together',
+        body:
+            'Pour the cooked dal into the masala pan with 1/2 cup warm water and garam masala. Simmer gently for 4 minutes to marry the flavors.',
+      ),
+      CookingStep(
+        title: 'Sizzle the Lasooni Tadka',
+        body:
+            'In a small tadka pan, heat remaining ghee. Crackle remaining jeera, hing, dried red chillies, green chilli, and sliced garlic until golden brown. Turn off heat and stir in red chilli powder.',
+      ),
+      CookingStep(
+        title: 'Temper & Serve Hot',
+        body:
+            'Pour the sizzling smoky garlic tadka directly over the simmering dal, garnish with fresh coriander leaves, and serve with steamed basmati rice or phulkas.',
+      ),
+    ],
+  ),
   Recipe(
     id: 'skillet-chicken',
     title: 'Garlic Basil Skillet Chicken with Blistered Tomatoes',
@@ -91,7 +261,7 @@ const List<Recipe> kSeedRecipes = [
     id: 'ramen',
     title: 'Spicy Garlic Chili Ramen',
     shortTitle: 'Spicy Garlic Chili Ramen',
-    badge: "Chef's Pick",
+    badge: 'Asian Favorite',
     categoryChip: 'Asian',
     imageAsset: 'assets/images/ramen_hero.jpg',
     cookTime: '20 min',
@@ -100,7 +270,6 @@ const List<Recipe> kSeedRecipes = [
     rating: '4.9',
     homeCategories: ['All', 'Asian', 'Quick Meals'],
     savedTags: ['All Saved', 'Quick', 'Comfort'],
-    isHeroFeatured: true,
     ingredients: [
       '2 packs Fresh Ramen Noodles',
       '4 cloves Garlic, finely sliced',

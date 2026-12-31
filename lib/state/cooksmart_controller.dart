@@ -15,24 +15,27 @@ class CookSmartController extends ChangeNotifier {
   final GeminiRecipeService _geminiService;
   final Map<String, Recipe> _recipesById = {};
   final List<String> _savedIds = [
-    'skillet-chicken',
+    'paneer-butter-masala',
+    'chicken-dum-biryani',
+    'garlic-dal-tadka',
     'ramen',
     'tuscan-pasta',
     'honey-soy-salmon',
-    'chipotle-chicken-bowl',
   ];
 
   CookSmartTab _currentTab = CookSmartTab.home;
   CookSmartTab _previousTabBeforeRecipe = CookSmartTab.home;
-  String _activeRecipeId = 'skillet-chicken';
+  String _activeRecipeId = 'paneer-butter-masala';
 
   // Home state
   String _searchQuery = '';
   String _selectedHomeCategory = 'All';
 
-  // Ingredients & Gemini AI generation state
+  // Ingredients & Gemini AI generation state (Indian kitchen defaults)
   final List<String> _selectedIngredients =
       List<String>.from(kStarterIngredients);
+  final List<String> _selectedMasalas =
+      List<String>.from(kDefaultIndianMasalas);
   CookTimePreference _timePreference = CookTimePreference.thirtyMin;
   bool _isGeneratingRecipe = false;
   String? _generationError;
@@ -48,6 +51,7 @@ class CookSmartController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   String get selectedHomeCategory => _selectedHomeCategory;
   List<String> get selectedIngredients => List.unmodifiable(_selectedIngredients);
+  List<String> get selectedMasalas => List.unmodifiable(_selectedMasalas);
   CookTimePreference get timePreference => _timePreference;
   bool get isGeneratingRecipe => _isGeneratingRecipe;
   String? get generationError => _generationError;
@@ -58,6 +62,9 @@ class CookSmartController extends ChangeNotifier {
 
   List<Recipe> get featuredHomeRecipes {
     const homeIds = [
+      'paneer-butter-masala',
+      'chicken-dum-biryani',
+      'garlic-dal-tadka',
       'ramen',
       'tuscan-pasta',
       'honey-soy-salmon',
@@ -89,6 +96,8 @@ class CookSmartController extends ChangeNotifier {
   int get totalSavedCount => _savedIds.length;
 
   bool isSaved(String recipeId) => _savedIds.contains(recipeId);
+
+  bool isMasalaSelected(String masala) => _selectedMasalas.contains(masala);
 
   Set<int> checkedIndicesFor(String recipeId) =>
       _checkedIngredientsByRecipe[recipeId] ?? const {};
@@ -169,6 +178,15 @@ class CookSmartController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleMasala(String masala) {
+    if (_selectedMasalas.contains(masala)) {
+      _selectedMasalas.remove(masala);
+    } else {
+      _selectedMasalas.add(masala);
+    }
+    notifyListeners();
+  }
+
   void clearGenerationError() {
     if (_generationError == null) return;
     _generationError = null;
@@ -210,6 +228,7 @@ class CookSmartController extends ChangeNotifier {
       final generated = await _geminiService.generateRecipe(
         ingredients: List<String>.from(_selectedIngredients),
         timePreference: _timePreference,
+        masalas: List<String>.from(_selectedMasalas),
       );
 
       _recipesById[generated.id] = generated;
@@ -227,7 +246,7 @@ class CookSmartController extends ChangeNotifier {
       return false;
     } catch (_) {
       _generationError =
-          "Something went wrong while generating your recipe. Please try again.";
+          'Something went wrong while generating your recipe. Please try again.';
       _isGeneratingRecipe = false;
       notifyListeners();
       return false;

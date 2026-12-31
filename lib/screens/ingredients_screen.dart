@@ -81,7 +81,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
           ),
           const SizedBox(height: CookSmartSpace.sm),
           Text(
-            'Type ingredients you have on hand to craft a custom recipe.',
+            'Type ingredients you have on hand to craft an Indian recipe — your everyday masala dabba is ready by default.',
             style: CookSmartText.bodyMd(color: CookSmartColors.onSurfaceMuted),
           ),
 
@@ -118,7 +118,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                     decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
-                      hintText: 'Type an ingredient (e.g. garlic, chicken)...',
+                      hintText: 'Type an ingredient (e.g. paneer, aloo, bhindi)...',
                       hintStyle: CookSmartText.bodyMd(
                         color: CookSmartColors.onSurfaceMuted,
                       ),
@@ -244,9 +244,82 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
 
           const SizedBox(height: CookSmartSpace.xl),
 
+          // Indian Kitchen Masalas (Default Available)
+          Container(
+            padding: const EdgeInsets.all(CookSmartSpace.lg),
+            decoration: BoxDecoration(
+              color: CookSmartColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(CookSmartRadius.xl),
+              border: Border.all(color: CookSmartColors.outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 18,
+                      color: CookSmartColors.primary,
+                    ),
+                    const SizedBox(width: CookSmartSpace.xs),
+                    Expanded(
+                      child: Text(
+                        'Indian Masala Dabba',
+                        style: CookSmartText.headlineMd(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: CookSmartSpace.sm),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: CookSmartSpace.sm,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: CookSmartColors.primary.withValues(alpha: 0.16),
+                        borderRadius:
+                            BorderRadius.circular(CookSmartRadius.full),
+                      ),
+                      child: Text(
+                        'Default on',
+                        style: CookSmartText.labelSm(
+                          color: CookSmartColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: CookSmartSpace.xs),
+                Text(
+                  'Included automatically in Indian recipes. Tap any masala to toggle.',
+                  style: CookSmartText.bodyMd(
+                    color: CookSmartColors.onSurfaceMuted,
+                  ),
+                ),
+                const SizedBox(height: CookSmartSpace.md),
+                Wrap(
+                  spacing: CookSmartSpace.sm,
+                  runSpacing: CookSmartSpace.sm,
+                  children: [
+                    for (final masala in kDefaultIndianMasalas)
+                      _PantryStapleChip(
+                        label: masala,
+                        isAdded: controller.isMasalaSelected(masala),
+                        onTap: () => controller.toggleMasala(masala),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: CookSmartSpace.xl),
+
           // Quick-Add Pantry Staples
           Text(
-            'Quick-Add Pantry Staples',
+            'Quick-Add Indian Pantry Staples',
             style: CookSmartText.headlineMd(),
           ),
           const SizedBox(height: CookSmartSpace.md),
@@ -427,7 +500,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
           if (controller.isGeneratingRecipe) ...[
             const SizedBox(height: CookSmartSpace.sm),
             Text(
-              'Gemini AI is crafting a unique recipe from your ingredients...',
+              'Gemini AI is crafting an authentic Indian recipe from your ingredients & masalas...',
               textAlign: TextAlign.center,
               style: CookSmartText.labelSm(
                 color: CookSmartColors.onSurfaceMuted,
